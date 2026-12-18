@@ -59,10 +59,11 @@ class DefaultLoginHandler(LoginHandlerInterface):
         dn = self._ldap_config.get('dn')
         user_attr = self._ldap_config.get('user_attr') or 'uid'
         user_format_string = self._ldap_config.get("user_format") or "{user_attr}={user},{dn}"
+        escaped_username = ldap3.utils.conv.escape_dn_chars(username)
         try:
-            user_string = user_format_string.format(user_attr=user_attr, user=username, dn=dn)
+            user_string = user_format_string.format(user_attr=user_attr, user=escaped_username, dn=dn)
         except KeyError:
-            user_string = '%s=%s,%s' % (user_attr, username, dn)
+            user_string = '%s=%s,%s' % (user_attr, escaped_username, dn)
 
         try:
             with ldap3.Connection(server, user=user_string, password=password) as conn:
