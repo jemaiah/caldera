@@ -81,8 +81,10 @@ class DefaultLoginHandler(LoginHandlerInterface):
         group_attr = self._ldap_config.get('group_attr') or 'objectClass'
         red_group_name = self._ldap_config.get('red_group') or 'red'
 
+        escaped_username = escape_filter_chars(str(username))
+
         try:
-            connection.search(dn, '(%s=%s)' % (user_attr, username), attributes=[group_attr])
+            connection.search(dn, '(%s=%s)' % (user_attr, escaped_username), attributes=[group_attr])
         except LDAPAttributeError:
             self.log.error('Invalid group_attr in config: %s', group_attr)
             return 'blue'
